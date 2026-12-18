@@ -21,6 +21,7 @@ def iniciar_supabase():
 supabase = iniciar_supabase()
 
 # Funções de Inteligência Facial (Apenas Vetor)
+# Funções de Inteligência Facial (Apenas Vetor)
 def extrair_vetor(imagem_bytes):
     img = Image.open(imagem_bytes).convert("RGB")
     img_np = np.array(img)
@@ -28,9 +29,10 @@ def extrair_vetor(imagem_bytes):
         img_path=img_np,
         model_name="Facenet",
         enforce_detection=True,
-        detector_backend="opencv"
+        detector_backend="ssd"
     )
     return resultado[0]["embedding"]
+
 
 def comparar_vetores(vetor1, vetor2, limite=0.40):
     v1 = np.array(vetor1)
@@ -111,10 +113,13 @@ elif aba == "Cadastrar Funcionário":
                             }).execute()
                             st.success(f"Funcionário **{nome}** cadastrado com sucesso!")
                         except Exception as e:
-                            if "duplicate key" in str(e).lower():
-                                st.error("Este PIN já está sendo usado por outro funcionário.")
-                            else:
-                                st.error("Rosto não detectado na foto. Tente novamente.")
+                         if "duplicate key" in str(e).lower():
+                             st.error("Este PIN já está sendo usado por outro funcionário.")
+                         elif "face could not be detected" in str(e).lower():
+                             st.error("Rosto não detectado. Aproxime-se mais da câmera e melhore a luz.")
+                         else:
+                             st.error(f"Erro técnico: {e}")
+
 
 # --- ABA 3: EXPORTAR EXCEL ---
 elif aba == "Exportar Excel":
